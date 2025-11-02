@@ -26,9 +26,7 @@ A ausência de um processo estruturado impede a criação de um **backlog de pro
 ---
 
 ## 🔗 Referência da Solução
-- [Scrum.org — Scrum Framework Overview](https://www.scrum.org/resources/what-is-scrum)  
-- [Scaled Agile Framework — Flow of Work](https://scaledagileframework.com/team-kanban/)  
-
+- [Scrum.org — Scrum Framework Overview](https://www.scrum.org/resources/what-is-scrum) 
 ---
 
 ## ⚙️ Como Aplicar
