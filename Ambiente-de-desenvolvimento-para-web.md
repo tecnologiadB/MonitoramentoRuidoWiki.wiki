@@ -18,10 +18,7 @@ Essa configuração dificulta o controle de mudanças e aumenta o risco de incid
 ---
 
 ## 🔗 Referência da Solução
-- [AWS Well-Architected Framework — Environment Separation](https://docs.aws.amazon.com/wellarchitected/latest/framework/separation-environments.html)  
-- [Azure Architecture Center — Deploying to Multiple Environments](https://learn.microsoft.com/en-us/azure/architecture/example-scenario/devops/devops-multi-environment-deployment)  
-- [Google Cloud — Managing Environments for Application Deployment](https://cloud.google.com/architecture/devops/deploying-to-multiple-environments)  
-
+- ISO/IEC 27001 Anexo A.12.1.4
 
 ---
 
