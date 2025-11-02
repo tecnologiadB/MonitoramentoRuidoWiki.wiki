@@ -25,8 +25,6 @@ Em resumo, há **acoplamento direto entre a coleta e o processamento**, o que li
 ---
 
 ## 🔗 Referência da Solução
-- [Microsoft Azure Architecture Center — Event-Driven Architecture Pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-driven-architecture)  
-- [AWS Prescriptive Guidance — Decoupling Producers and Consumers](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/decouple-producer-consumer.html)  
 - [Enterprise Integration Patterns — Message Queue & Event Channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageChannel.html)  
 - [Martin Fowler — Event-Driven Architecture Overview](https://martinfowler.com/articles/201701-event-driven.html)  
 
