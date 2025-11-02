@@ -34,7 +34,7 @@ Em resumo, há **acoplamento direto entre a coleta e o processamento**, o que li
 1. **Separar as responsabilidades de geração e leitura:**
    - O labView deve apenas **gerar os arquivos**, preferencialmente com um **timestamp único** (ex: `measurement_2025-11-02T10-30-00.bin`).  
    - A aplicação C# deve processar **apenas arquivos já concluídos**, nunca os que estão em escrita.  
-   - É recomendável que o labview crie o arquivo com uma extensão temporária (exemplos : .lock, .temp) e somente após a escrita, utilize o padrão final. Assim a aplicação que processa os arquivos, saberá se o arquivo já foi escrito ou não.
+   - É recomendável que o labview crie o arquivo com uma extensão temporária (exemplos : .lock, .temp) e somente após a escrita, utilize o padrão final. Assim a aplicação que processa os arquivos, saberá se já finalizou a escrita ou não.
 
 2. **Processar arquivo:**
    - A aplicação processadora irá obter os arquivos na extensão final, fará o processamento (regras já aplicadas hoje) e posteriormente irá realocar o arquivo entre duas opções de pastas: concluídos ou falhas.
