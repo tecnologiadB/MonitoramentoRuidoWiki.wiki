@@ -18,4 +18,7 @@
 * [CQRS](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/CQRS)
 * [Cloud native](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Cloud-native)
 * [Fluxo de trabalho](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Fluxo-de-trabalho)
-* [Padronizar integração](https://github.com/vitor-itsolution/db-acustica-wiki/wiki/Padronizar-integra%C3%A7%C3%A3o)
+* [Padronizar integração](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Padronizar-integra%C3%A7%C3%A3o)
+* [Medições em arquivos separados](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Gravar-medi%C3%A7%C3%B5es-em-arquivos-separados)
+
+
