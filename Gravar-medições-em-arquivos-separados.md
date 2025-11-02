@@ -20,7 +20,7 @@ Em resumo, há **acoplamento direto entre a coleta e o processamento**, o que li
 - **Dificuldade de escalar** a solução para múltiplos consumidores ou destinos de dados (API, MQTT, Banco, etc.).
 - **Dependência temporal** entre a geração e o processamento — se um falhar, o outro é impactado.  
 
-> **Nível de impacto:** 
+> **Nível de impacto:** 🟡
 
 ---
 
