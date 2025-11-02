@@ -22,7 +22,7 @@
 * [Medições em arquivos separados](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Gravar-medi%C3%A7%C3%B5es-em-arquivos-separados)
 * [Ambiente de desenvolvimento](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Ambiente-de-desenvolvimento-para-web)
 * [Padrões de resiliência](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Aplicar-padr%C3%B5es-de-resili%C3%AAncia)
-* [Padrões de resiliência](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Pipeline-CI-CD)
+* [Pipeline devops](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Pipeline-CI-CD)
 
 
 
