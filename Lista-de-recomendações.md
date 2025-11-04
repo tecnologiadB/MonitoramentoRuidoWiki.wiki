@@ -11,6 +11,7 @@
 | 3  | Construir pipeline CI/CD | 🟡 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Pipeline-CI-CD) |
 | 3  | Cloud native | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/CQRS) |
 | 2  | Padronizar integração para envio de dados | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Padronizar-integra%C3%A7%C3%A3o) |
+| 2  | API RestFull | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Padronizar-integra%C3%A7%C3%A3o) |
 
 
 
