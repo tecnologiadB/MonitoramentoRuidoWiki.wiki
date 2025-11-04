@@ -16,7 +16,7 @@ Atualmente, a aplicação utiliza o mesmo modelo e camada de serviços para **op
 - **Gargalos e concorrência de acesso aos dados* 
 
 
-> **Nível de impacto:** 🟡 Alto
+> **Nível de impacto:** 🟡 Médio
 
 ---
 ```
