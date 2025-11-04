@@ -62,9 +62,9 @@ No CQRS, essas operações são divididas, permitindo **modelos e fluxos otimiza
 
 ---
 
-### 3. ** Sincronismo
+### 3. Sincronismo
 - Após a ingestão do dado, aplicação C# jogará a mensagem no tópico
 - Criar uma nova aplicação simples apenas com método de subscriber para obter o registro e persistir na nova base analítica.
 
-### 4. ** Desenvolver os serviços "Works"
+### 4. Desenvolver os serviços "Works"
 - Com a base analítica estruturada, desenvolver os serviços para gerar relatórios, gerar alertas, entre outros
