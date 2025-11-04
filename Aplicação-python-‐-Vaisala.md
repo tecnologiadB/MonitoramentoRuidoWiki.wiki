@@ -1,4 +1,4 @@
-# Revisão Arquitetural e Clean Code — *Service do Vaisala* (C#)
+# Revisão Arquitetural e Clean Code — *Service do Vaisala* 
 
 > Baseado no artefato fornecido (`VaisalaConfigure/config.ini`). O ZIP não contém código-fonte `.cs`, `.csproj` ou `.sln`. A seguir, uma revisão especializada **focada no serviço que consome esse INI**, com recomendações de arquitetura, padrões, resiliência, segurança e operação — típicas de integrações **Vaisala (serial/telemetria)** + **Sonômetro** + persistência/streaming.
 
