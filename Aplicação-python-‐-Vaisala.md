@@ -1,226 +1,269 @@
-# Revisão Arquitetural e Clean Code — *Service do Vaisala* 
+# Revisão Arquitetural e Clean Code — *Service do Vaisala* (Python)
 
-> Baseado no artefato fornecido (`VaisalaConfigure/config.ini`). O ZIP não contém código-fonte `.cs`, `.csproj` ou `.sln`. A seguir, uma revisão especializada **focada no serviço que consome esse INI**, com recomendações de arquitetura, padrões, resiliência, segurança e operação — típicas de integrações **Vaisala (serial/telemetria)** + **Sonômetro** + persistência/streaming.
-
----
-
-## 1) Diagnóstico do que o INI sugere
-
-Observado no `config.ini`:
-- **[Sonometro]**: conexão a equipamento (IP/usuário/senha/SN/CIC).
-- **[Vaisala]**: leitura por porta serial (`COM3`) com taxas distintas de amostragem para **vento**, **PTU** (pressão/temperatura/umidade) e **chuva**.
-- **[streamingDados]**, **[ConfigPadrão]**, **[PeriodoLimites]**, **[config Placa NI]**: parâmetros operacionais (armazenamento, limites de ruído, sensores de vento/chuva, períodos, canal NI).
-- Valores numéricos usam **vírgula como separador decimal** (padrão pt-BR), e há **segredos em texto plano** (user/senha).
-
-**Riscos imediatos:**
-- **Segurança:** credenciais em INI (`user`/`senha`) e possível exposição em logs/artefatos.
-- **Robustez:** parsing sensível a cultura (`,` como decimal), risco de falhas intermitentes em **porta serial** e **tempo de leitura** sem *timeouts/retries* padronizados.
-- **Operação:** parâmetros críticos sem **validação**/schema; mudanças em runtime podem quebrar o serviço silenciosamente.
-- **Acoplamento:** probabilidade de lógica de leitura de sensores + regras de negócio + I/O (banco/arquivo) num bloco monolítico.
+> Contexto: o pacote **VaisalaConfigure** contém um `config.ini` com parâmetros de sonômetro e estação Vaisala (porta serial, taxas de coleta, períodos/limites, etc.). Você informou que **o serviço é em Python**. Abaixo segue uma revisão especializada **voltada para Python**, cobrindo arquitetura, padrões, boas práticas, resiliência, observabilidade, segurança e testes.
 
 ---
 
-## 2) Arquitetura alvo (limpa e testável)
+## 1) Diagnóstico rápido (a partir do INI e cenário típico)
+
+- **Configuração frágil**: `config.ini` com vírgula decimal (pt-BR), chaves e segredos em texto plano (`user`/`senha`).  
+- **Integrações**: porta **serial** (Vaisala) e **TCP/IP** (sonômetro), propensas a *timeouts* e reconexões.  
+- **Regras**: limites por período (diurno/vespertino/noturno), tonal/impulsivo, vento/chuva influenciam o processamento.  
+- **Riscos**: parsing sensível a localidade, acoplamento entre leitura de dispositivos e regras de negócio, pouca observabilidade.
+
+---
+
+## 2) Arquitetura alvo (Pythonic, assíncrona e testável)
 
 ```
-VaisalaService
-├─ Application
-│  ├─ Orchestrators (VaisalaPolling, SonometroSync)
-│  ├─ UseCases (PublicarMedidas, PersistirAmostras, CalcularIndicadores)
-│  └─ Contracts (DTOs: VentoDto, PtuDto, ChuvaDto, NivelRuidoDto)
-├─ Domain
-│  ├─ Entities (Medida, JanelaTemporal, LimitesRuido, Periodo)
-│  ├─ ValueObjects (VelocidadeVento, Direcao, UmidadeRelativa, Temperatura, Pressao, Chuva)
-│  └─ Policies (Cálculo LAeq/LAmax, detecção de tonal/impulsivo, limites por período)
-└─ Infrastructure
-   ├─ Vaisala (IVaisalaGateway → SerialPort impl)
-   ├─ Sonometro (ISonometroGateway → TCP/IP impl)
-   ├─ Storage (ITelemetriaStore → DB/Blob/CSV)
-   ├─ Streaming (IEventBus → MQTT/REST/gRPC)
-   ├─ Config (IOptions<*> com provider de INI)
-   └─ Observability (Logging/Metrics/Tracing)
+vaisala_service/
+├─ app/
+│  ├─ __init__.py
+│  ├─ main.py                      # bootstrap (uvicorn/worker CLI)
+│  ├─ settings.py                  # Pydantic Settings (carrega INI/env)
+│  ├─ orchestrators/
+│  │   ├─ scheduler.py             # Agenda coletas (vento/PTU/chuva)
+│  │   └─ pipeline.py              # Ingestão → validação → enrich → persistir/publicar
+│  ├─ domain/
+│  │   ├─ models.py                # dataclasses/pydantic (Vento, PTU, Chuva, NivelRuido, Periodo)
+│  │   ├─ policies.py              # limites, tonal/impulsivo (Strategy)
+│  │   └─ periods.py               # mapa de períodos (diurno/vespertino/noturno)
+│  ├─ infra/
+│  │   ├─ serial_gateway.py        # Adapter Vaisala (pyserial-asyncio)
+│  │   ├─ sonometro_gateway.py     # Adapter (TCP/IP)
+│  │   ├─ storage.py               # Persistência (CSV/DB/Blob)
+│  │   ├─ streaming.py             # MQTT/HTTP/gRPC (opcional)
+│  │   └─ observability.py         # logging estruturado + metrics
+│  └─ web/
+│     └─ api.py                    # FastAPI (health/metrics/opcional)
+├─ tests/                          # pytest (mocks, loopback serial)
+├─ pyproject.toml                  # ruff/black/mypy/uvicorn deps
+└─ README.md
 ```
 
-**Padrões recomendados:** Adapter (gateways de dispositivo), Strategy (formato/algoritmo de cálculo), Factory (seleção de leitores), Pipeline (ingestão → validação → enrich → persistência/publicação), State (janela/período diurno/vespertino/noturno).
+**Padrões:** Adapter (gateways), Strategy (cálculos/limites), Pipeline (processamento), State (períodos), Factory (seleção de leitores/políticas).  
+**Concorrência:** `asyncio` com `asyncio.Queue` para *backpressure* + *workers* dedicados.
 
 ---
 
-## 3) Configuração tipada + validação (evitar *magic strings*)
+## 3) Configuração tipada (Pydantic Settings) + parsing pt-BR
 
-- Use `Microsoft.Extensions.Configuration` com **provider INI** + `Options` tipadas + **DataAnnotations/FluentValidation**.
-- Centralize *binding* e validação na *Composition Root*.
+- Carregue `config.ini` com `configparser` e **hidrate** *Settings* (Pydantic) — ou migre para **TOML/YAML**.  
+- Converta vírgula decimal de forma **centralizada** na borda.
 
-```csharp
-public sealed class SonometroOptions
-{
-    public bool Conectar { get; init; }
-    public string Ip { get; init; } = "";
-    public string User { get; init; } = "";
-    public string Senha { get; init; } = "";
-    public string Sn { get; init; } = "";
-    public int Cic { get; init; }
-}
+```python
+# app/settings.py
+from pydantic import BaseModel, Field
+from datetime import timedelta
 
-public sealed class VaisalaOptions
-{
-    public bool Comunicacao { get; init; }
-    public string Canal { get; init; } = "COM1";
-    public TimeSpan TaxaVento { get; init; }   // ex: 60s
-    public TimeSpan TaxaPTU { get; init; }     // ex: 12s
-    public TimeSpan TaxaChuva { get; init; }   // ex: 12s
-}
-```
-> **Dica:** converta `60,000000` do INI para `TimeSpan.FromSeconds(60)` usando **CultureInfo** apropriada.
+class SonometroSettings(BaseModel):
+    conectar: bool = Field(default=True)
+    ip: str
+    user: str
+    senha: str
+    sn: str
+    cic: int = 0
 
-Validação (exemplo):
-```csharp
-RuleFor(x => x.TaxaVento).GreaterThan(TimeSpan.FromSeconds(1)).LessThan(TimeSpan.FromMinutes(10));
-RuleFor(x => x.Canal).NotEmpty().Matches(@"^COM\d+$");
-```
+class VaisalaSettings(BaseModel):
+    comunicacao: bool = Field(default=True)
+    canal: str = "COM3"
+    taxa_vento: timedelta = timedelta(seconds=60)
+    taxa_ptu: timedelta = timedelta(seconds=12)
+    taxa_chuva: timedelta = timedelta(seconds=12)
 
----
-
-## 4) Cultura e parsing (vírgula decimal)
-
-- Leia numéricos com `CultureInfo("pt-BR")` **apenas na fronteira** (binding do INI).  
-- **Dentro do domínio**, use tipos fortes (`TimeSpan`, `decimal`, `double`), evitando strings/números sem unidade.
-- Ao serializar JSON para APIs/streaming, use `InvariantCulture` para estabilidade.
-
-```csharp
-var br = new CultureInfo("pt-BR");
-var segundos = double.Parse(ini["Vaisala"]["taxaVendo"], NumberStyles.Float, br);
-var taxaVento = TimeSpan.FromSeconds(segundos);
+class AppSettings(BaseModel):
+    sonometro: SonometroSettings
+    vaisala: VaisalaSettings
+    # ... ConfigPadrao, PeriodoLimites etc.
 ```
 
+> **Conversão pt-BR**: para valores `"60,000000"`, faça `float(val.replace(',', '.'))` **apenas no carregamento**; internamente, use `timedelta`/`Decimal`/`float` com padrão **invariante**.
+
+**Segredos**: remova `user/senha` do INI → use **variáveis de ambiente** (`SONOMETRO_USER`, `SONOMETRO_PASS`) com fallback seguro.
+
 ---
 
-## 5) Gateway Serial robusto (IVaisalaGateway)
+## 4) Adapter de porta serial com `pyserial-asyncio` + resiliência
 
-- Encapsule `System.IO.Ports.SerialPort` em `IVaisalaGateway` com **open/close idempotentes**, **timeouts**, **retries** com **Polly** e **CancellationToken**.
-- Implemente **frame parsing** (linha/CRC) e **validação de pacote**.  
-- Use **fila interna** (`Channel<T>`) para desacoplar leitura de processamento.
+```python
+# app/infra/serial_gateway.py
+import asyncio, serial, serial_asyncio
+from tenacity import retry, stop_after_attempt, wait_exponential_jitter
 
-```csharp
-public interface IVaisalaGateway
-{
-    Task OpenAsync(CancellationToken ct);
-    IAsyncEnumerable<VaisalaFrame> ReadAsync(CancellationToken ct); // streaming
-    Task CloseAsync();
-}
+class VaisalaFrame: ...  # dataclass c/ campos parseados
+
+class SerialVaisalaGateway:
+    def __init__(self, port: str, baudrate: int = 9600, timeout: float = 1.0):
+        self._port = port
+        self._baud = baudrate
+        self._timeout = timeout
+        self._reader = self._writer = None
+
+    @retry(stop=stop_after_attempt(5), wait=wait_exponential_jitter(0.5, 3))
+    async def open(self) -> None:
+        self._reader, self._writer = await serial_asyncio.open_serial_connection(
+            url=self._port, baudrate=self._baud
+        )
+
+    async def frames(self):
+        while True:
+            line = await asyncio.wait_for(self._reader.readline(), timeout=2.0)
+            if not line:
+                continue
+            frame = self._parse(line)
+            if frame:
+                yield frame
+
+    def _parse(self, raw: bytes) -> VaisalaFrame | None:
+        # validar checksum/CRC, normalizar locale, retornar dataclass
+        ...
 ```
 
-**Resiliência sugerida:**
-- Retry com *backoff* + *jitter* para `OpenAsync`.
-- *Timeout* de leitura por frame; descarte/contabilize frames inválidos.
-- Circuit breaker para falhas repetidas (alarme).
-- Reabrir porta em falhas (com limites).
+- **Tenacity** para retry com *backoff/jitter* ao abrir/reabrir a porta.  
+- **Timeout** por leitura (evita *hang*).  
+- **Validação do frame** (checksum) e contadores de descartes.
 
 ---
 
-## 6) Orquestração por *Scheduler* interno
+## 5) Orquestração com `asyncio.Queue` e *workers*
 
-- Timers independentes para **vento**, **PTU** e **chuva** (valores do INI), usando `PeriodicTimer` ou *cron expression* simples.  
-- Cada *timer* publica **comando** (ex.: `ColetarVento`) em `Channel<T>`; *workers* processam e persistem/publicam.
-- Evite `Thread.Sleep`; use `await timer.WaitForNextTickAsync(ct)`.
+```python
+# app/orchestrators/scheduler.py
+import asyncio
+from datetime import timedelta
 
----
+class Scheduler:
+    def __init__(self, q_vento: asyncio.Queue, q_ptu: asyncio.Queue, q_chuva: asyncio.Queue, s):
+        self.qv, self.qp, self.qc, self.s = q_vento, q_ptu, q_chuva, s
 
-## 7) Sonomêtro (TCP/IP) como Adapter
+    async def _tick(self, queue, period: timedelta, label: str):
+        try:
+            while True:
+                await queue.put({"cmd": f"coletar_{label}"})
+                await asyncio.sleep(period.total_seconds())
+        except asyncio.CancelledError:
+            return
 
-- Interface `ISonometroGateway` com operações de **calibração**, **medição** e **consulta de indicadores (LAeq/LAmax)**.  
-- Padronize *timeouts*, *retries* e **tradução de erros** (ex.: `SonometerUnavailableException`).  
-- Nunca exponha `user/senha` em logs; use **DelegatingHandler** ou `CredentialCache`.
+    async def run(self):
+        async with asyncio.TaskGroup() as tg:
+            tg.create_task(self._tick(self.qv, self.s.vaisala.taxa_vento, "vento"))
+            tg.create_task(self._tick(self.qp, self.s.vaisala.taxa_ptu, "ptu"))
+            tg.create_task(self._tick(self.qc, self.s.vaisala.taxa_chuva, "chuva"))
+```
 
----
-
-## 8) Observabilidade (SRE)
-
-- **Serilog** com correlação (`StationId`, `SerialPort`, `FrameType`, `Period`).
-- **Métricas** Prometheus/AppInsights: `vaisala_frames_total`, `vaisala_invalid_frames_total`, `read_latency_ms`, `reconnects_total`, `sonometro_requests_total`, `export_latency_ms`.
-- **Health Checks**: liveness (processo), readiness (porta aberta e resposta recente), degradations (alto % de frames inválidos).
-
----
-
-## 9) Padrões de domínio (limites e períodos)
-
-- Modele `Periodo` (diurno/vespertino/noturno) e **regras** com **Strategy**: seleciona limites de `ConfigPadrão`/`PeriodoLimites` pela hora atual e condição (vento/chuva).  
-- Encapsule detecção de **ruído tonal** e **impulsivo** como estratégias configuráveis (feature flags).
-
----
-
-## 10) Segurança
-
-- **Remova credenciais do INI**: use **variáveis de ambiente**/Key Vault; mantenha apenas `UserRef`/`SecretRef` no INI.  
-- **Mascarar** segredos em logs/erros.  
-- Executar serviço com **privilégios mínimos**; restringir ACL do arquivo INI.  
-- Assinar o binário e, se possível, usar **integridade do caminho** (AppLocker).
+- *Backpressure*: limite `maxsize` das `Queue`s.  
+- *Workers* dedicados para ler gateway, validar, enriquecer e persistir/publicar.
 
 ---
 
-## 11) Persistência e idempotência
+## 6) Domínio: modelos, períodos e Strategy para limites
 
-- Se escrever CSV/DB, use **nomes determinísticos** com *timestamp* UTC e **hash** do conteúdo para evitar duplicidades.  
-- `ITelemetriaStore` assíncrono com *batching* e *backpressure* (limites de fila); `CancellationToken` em todo o caminho.
+```python
+# app/domain/models.py
+from dataclasses import dataclass
+from decimal import Decimal
+from datetime import datetime
+
+@dataclass(frozen=True)
+class Vento:
+    ts: datetime
+    velocidade: Decimal  # m/s
+    direcao: int         # graus
+
+@dataclass(frozen=True)
+class PTU:
+    ts: datetime
+    temp_c: Decimal
+    umid_rel: Decimal
+    pressao_hpa: Decimal
+```
+
+- **Períodos** (diurno/vespertino/noturno) em `periods.py` com janela [hora_inicio, hora_fim).  
+- **Strategy** para limites/condições (vento/chuva/tonal/impulsivo), selecionada por configuração.
 
 ---
 
-## 12) Clean Code (ações concretas)
+## 7) Observabilidade (logging JSON + métricas + health)
 
-1. **Remover `static` stateful**; injetar dependências via DI.
-2. **Evitar literais mágicos** (e.g., `"COM3"`, `"taxaVendo"`); use **const/enums** e Options.
-3. **Métodos curtos por intenção** (ex.: `TryParseFrame`, `MapToDto`, `ApplyPeriodLimits`).
-4. **Tipos fortes** para unidades (ex.: `Angle`, `MetersPerSecond`).
-5. **`await using`**/`using` em *IDisposable* (porta serial/streams).
-6. **Tratamento de exceções** granular + logs com contexto e *correlation id*.
-7. **Tests**: mocks de `IVaisalaGateway`/`ISonometroGateway`; *golden files* para frames reais.
+- **logging** estruturado (ex.: `structlog` ou JSONFormatter do `logging`) com campos: `station`, `serial_port`, `frame_type`, `period`, `elapsed_ms`.
+- **Prometheus**: `prometheus_client` com métricas: `vaisala_frames_total`, `invalid_frames_total`, `read_latency_seconds`, `reconnect_total`, `queue_size`.
+- **Health**: `FastAPI` (opcional) em `/healthz` e `/metrics` (expor o registry do Prometheus).
 
 ---
 
-## 13) Exemplo de Composition Root (.NET Worker)
+## 8) Persistência/streaming
 
-```csharp
-Host.CreateDefaultBuilder(args)
-    .ConfigureAppConfiguration((ctx, cfg) =>
-    {   cfg.addIniFile("config.ini", optional:false, reloadOnChange:true); })
-    .ConfigureServices((ctx, services) =>
-    {   services.AddOptions<SonometroOptions>().Bind(ctx.Configuration.GetSection("Sonometro")).ValidateDataAnnotations();
-        services.AddOptions<VaisalaOptions>().Bind(ctx.Configuration.GetSection("Vaisala"));
-        services.AddSingleton<IVaisalaGateway, SerialVaisalaGateway>();
-        services.AddSingleton<ISonometroGateway, TcpSonometroGateway>();
-        services.AddHostedService<VaisalaWorker>();
-        services.AddLogging(b => b.AddSerilog());
-    })
-    .Build()
-    .Run();
+- **CSV/Parquet** (pandas/pyarrow) ou DB (SQLite/Postgres) via **`asyncpg`**.  
+- **Idempotência**: nomes determinísticos (`YYYY/MM/DD/HH/vento_{ts}_{hash}.csv`) e *UPSERT* por `(ts, tipo, station)`.  
+- Publicação (opcional): MQTT (`asyncio-mqtt`) ou HTTP (`httpx`) — com *timeouts/retries*.
+
+---
+
+## 9) Segurança
+
+- Segredos **apenas** via ambiente/cofre; **nunca** em INI.  
+- Mascarar credenciais em logs (filters).  
+- Executar como usuário não raiz; limitar permissões do INI e pastas de dados.
+
+---
+
+## 10) Qualidade de código
+
+- **Tipagem**: *type hints* completos + `mypy --strict` (ou near-strict).  
+- **Lint/format**: `ruff` + `black` + `isort` via **pre-commit**.  
+- **Exceções**: trate *somente* o que agrega; *wrap* com contexto e re-raise.  
+- **Clock**: sempre UTC (`datetime.now(tz=UTC)`).  
+- **Unidades**: considere `pint` para segurança de unidades (m/s, °C, hPa).
+
+---
+
+## 11) Testes (pytest)
+
+- **Unit**: parsing de frames, períodos, políticas de limites.  
+- **Integração**: *loopback* serial (`pyserial` virtual), gateway falso de sonômetro, teste de reconexão.  
+- **Carga**: *replay* de frames (arquivo) para medir p95/p99 de latência e perda.
+
+```python
+# tests/test_periods.py
+def test_period_mapping():
+    assert period_of(time(7,0)) == "diurno"
 ```
 
 ---
 
-## 14) Testes e simulação
+## 12) CI/CD e operação
 
-- Emule porta serial via **`com0com`** ou *loopback*; construa **frames de teste** com ruído/erros propositais.
-- *Replay* de dados reais (PCAP/CSV) para testes de regressão.
-- **Contract tests** para DTOs de telemetria exportados (schema JSON).
+- **Pyproject** com versões fixas; *build* em container slim (Python 3.12).  
+- Pipelines: lint → type-check → test → build → scan (SAST/SBOM) → deploy.  
+- Docker: `USER app`, `readOnlyRootFilesystem`, `HEALTHCHECK`.  
+- Logs fluem para Loki/ELK; métricas para Prometheus/Grafana; alertas (reconnect alto, invalid frames > X%).
 
 ---
 
-## 15) Checklist rápido (copiável)
+## 13) Roadmap de refatoração
 
-- [ ] `Options` tipadas + validação para todas as seções do INI  
-- [ ] Remoção de segredos do INI; uso de Key Vault/variáveis de ambiente  
-- [ ] Gateways `IVaisalaGateway`/`ISonometroGateway` com *timeouts/retries* (Polly)  
-- [ ] Orquestração com *timers* independentes + `Channel<T>` e *backpressure*  
-- [ ] Logs estruturados + métricas + health checks  
-- [ ] Parsing com `CultureInfo("pt-BR")` na borda; domínio invariável  
-- [ ] Deteção de tonal/impulsivo como **Strategy** configurável  
-- [ ] Persistência idempotente + nomes determinísticos  
-- [ ] Testes com *mocks* + *replay* de frames reais  
-- [ ] Execução com privilégios mínimos e ACL do INI restrita
+1. **Base**: Settings tipadas (Pydantic), logging estruturado, tenacity + httpx/serial.  
+2. **Fluxo**: `asyncio.Queue` com workers e *backpressure*; parsers/validators isolados.  
+3. **Observabilidade**: métricas + health + dashboards; testes de integração com loopback.  
+4. **Hardening**: segredos via ambiente/cofre; limites de recursos; políticas de retry finas.
+
+---
+
+## 14) Checklist rápido
+
+- [ ] Pydantic Settings + carregador do INI (pt-BR → tipos fortes)  
+- [ ] Gateways (serial/TCP) como Adapters assíncronos com retry/timeout  
+- [ ] Orquestração com `asyncio.Queue` e workers por tipo de leitura  
+- [ ] Domain models tipados (dataclasses/pydantic) + Strategy de limites  
+- [ ] Logging JSON + Prometheus + health endpoints  
+- [ ] Persistência idempotente e/ou publicação MQTT/HTTP com retry  
+- [ ] Testes unit/integration + pre-commit (ruff/black/mypy)  
+- [ ] Segurança: segredos fora do INI, permissões mínimas, UTC em tudo
 
 ---
 
 ### Resultado esperado
 
-- Serviço **robusto e observável**, pronto para operar 24/7 com reconexão transparente e alarme rápido.
-- **Código limpo e modular**, capaz de evoluir (novos sensores/formatos) sem *ripple effects*.
-- **Segurança e compliance** melhoradas (segredos fora do INI, logs seguros).
+- Serviço **robusto e observável**, preparado para 24/7 com reconexão transparente.  
+- **Código limpo e modular**, fácil de manter e evoluir (novos sensores/formatos).  
+- **Confiabilidade e segurança** elevadas (tipagem, métricas, segredos protegidos).
