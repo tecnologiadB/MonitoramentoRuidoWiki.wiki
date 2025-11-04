@@ -3,7 +3,7 @@
 | ID | Recomendação | Impacto | Link |
 |----|---------------|----------|------|
 | 1  | Repositório único e uso do git flow | 🔴 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/GitFlow) |
-| 2  | Utilização de CQRS | 🔴 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/CQRS) |
+| 2  | Utilização de CQRS | 🟡 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/CQRS) |
 | 2  | Ambiente de desenvolvimento para web | 🔴 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Ambiente-de-desenvolvimento-para-web) |
 | 3  | Gravar medições em arquivos separados | 🟡 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Gravar-medi%C3%A7%C3%B5es-em-arquivos-separados) |
 | 3  | Criar fluxo de trabalho | 🟡 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Fluxo-de-trabalho) |
