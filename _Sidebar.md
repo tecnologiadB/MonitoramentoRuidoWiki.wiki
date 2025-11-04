@@ -3,7 +3,7 @@
 * [Hardwares](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Hardwares-%E2%80%90-Esta%C3%A7%C3%A3o-de-monitoramento)
 * [Processo de deploy](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Processo-de-deploy-para-atualiza%C3%A7%C3%A3o-dos-sistemas)
 
-## 2. Componentes da arquitetura (Computador industrial)
+## 2. Componentes da arquitetura (Estação)
 * [LabView]
 * [Aplicação C# - Subscriber](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Aplica%C3%A7%C3%A3o-C%23-%E2%80%90-Subscriber)
 * [Aplicação C# - Sonômetro](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Aplica%C3%A7%C3%A3o-C%23-%E2%80%90-Son%C3%B4metro)
