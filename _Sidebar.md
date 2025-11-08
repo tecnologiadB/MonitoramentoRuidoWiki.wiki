@@ -1,7 +1,6 @@
 ## 1. Arquitetura
 * [Visão geral](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Vis%C3%A3o-geral)
 * [Hardwares](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Hardwares-%E2%80%90-Esta%C3%A7%C3%A3o-de-monitoramento)
-* [Processo de deploy](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Processo-de-deploy-para-atualiza%C3%A7%C3%A3o-dos-sistemas)
 
 ## 2. Componentes da arquitetura (Estação)
 * [LabView]
