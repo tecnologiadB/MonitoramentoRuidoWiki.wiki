@@ -9,7 +9,7 @@
 | 3  | Criar fluxo de trabalho | 🟡 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Fluxo-de-trabalho) |
 | 3  | Aplicar padrões de resiliência | 🟡 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Aplicar-padr%C3%B5es-de-resili%C3%AAncia) |
 | 3  | Construir pipeline CI/CD | 🟡 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Pipeline-CI-CD) |
-| 3  | Cloud native | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/CQRS) |
+| 3  | Cloud native | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Cloud-native) |
 | 2  | Padronizar integração para envio de dados | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Padronizar-integra%C3%A7%C3%A3o) |
 | 2  | API RestFull | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Padronizar-integra%C3%A7%C3%A3o) |
 
