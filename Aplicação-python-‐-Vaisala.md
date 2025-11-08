@@ -1,8 +1,8 @@
-### VaisalaConfigure (Python)
+### 🎯 VaisalaConfigure (Python)
 
-**Objetivo:** Configuracao padronizada dos sensores Vaisala.
+** 🎯 Objetivo:** Configuracao padronizada dos sensores Vaisala.
 
-**Comportamento:**
+** ⚙️Comportamento:**
 
 - Execucao sob demanda via LabVIEW;
 - Deteccao de porta serial/USB;
