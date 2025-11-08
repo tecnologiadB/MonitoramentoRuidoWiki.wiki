@@ -40,4 +40,30 @@ sequenceDiagram
     F->>A: GET /medicoes e /relatorios → exibição em gráficos
 ```
 ---
+# ⚙️ Estrutura do instalador
 
+```text
+C:.
+├── EstacaoRuido.exe              # Aplicacao principal (launcher)
+├── EstacaoRuido.ini / config.ini # Configuracoes gerais
+├── ConfiguradorVaisala/
+│   └── VaisalaConfig.exe         # Configuracao sensores Vaisala (Python empacotado)
+├── Envio/
+│   ├── labview_cSharp.exe        # SoftwareEnvio (C#)
+│   ├── audio.json / period.json  # Configuracao de audio e periodos
+│   ├── *.dll                     # MQTTnet, NAudio, RestSharp, Azure, etc.
+│   └── Log/
+│       ├── LogMQTTUpload.txt
+│       └── LogRestUpload.txt
+├── Exportacao/
+│   ├── exportarProj.exe          # SoftwareExportacao (C#)
+│   ├── bibliotecas B&K / SDK 2250
+│   └── traces.txt
+├── LAME/
+│   └── lame.exe / lame_enc.dll   # Conversao MP3
+├── Instaladores/
+│   ├── dotnet-sdk-8.x
+│   ├── windowsdesktop-runtime
+│   └── drivers e ferramentas
+└── Log/                          # Logs adicionais
+```
