@@ -5,6 +5,7 @@
 
 ## 2. Componentes da arquitetura (Estação)
 * [LabView]
+* [Detalhamento sistemas](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Detalhamento-por-sistema)
 * [Aplicação C# - Subscriber](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Aplica%C3%A7%C3%A3o-C%23-%E2%80%90-Subscriber)
 * [Aplicação C# - Sonômetro](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Aplica%C3%A7%C3%A3o-C%23-%E2%80%90-Son%C3%B4metro)
 * [Aplicação python - Vaisala](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Aplica%C3%A7%C3%A3o-python-%E2%80%90-Vaisala)
