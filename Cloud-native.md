@@ -19,7 +19,7 @@ A ausência de uma estratégia de nuvem impede a organização de adotar prátic
 - **Custos operacionais** e de manutenção de infraestrutura física.  
 - **Lentidão na entrega de novos sistemas e releases.**  
 
-> **Nível de impacto:**  Sugestão
+> **Nível de impacto:**  🟢 Sugestão
 
 ---
 
