@@ -38,7 +38,7 @@ graph LR
         %% Execucoes auxiliares
         LV -->|Executa| CfgSono
         LV -->|Executa| CfgVaisala
-        CfgSono -->|Diretorio| LV
+        CfgSono -->|Retorna diretório do XML | LV
     end
 
     %% =======================
