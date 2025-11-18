@@ -1,31 +1,29 @@
-Colocar um diagrama macro com base na doc do Junior.
-+ tabela com lista dos dispositivos
+# 📋 Componentes da Estação — Tabela Resumida
 
+##  Fora da Estação
 
-FORA DA ESTAÇÃO
+| Componente | Descrição |
+|-----------|-----------|
+| **Microfone** | Sensor que capta os sinais acústicos e converte em sinais elétricos (transdutor). |
+| **Vaisala** | Sensor meteorológico responsável por medir chuva, vento, umidade, temperatura e pressão. |
 
+---
 
-> Microfone : sensor para capta os sinais acústico para transformar em elétricos (transdutor)
+##  Dentro da Estação
 
-> Vaisala : Sensor meteorologico (faz medições de chuva, vento, umidade, temperatura, pressão)
+| Componente | Descrição |
+|-----------|-----------|
+| **Sonômetro** | Lê o sinal elétrico convertido pelo microfone, processa os sinais e gera os parâmetros acústicos. |
+| **Placas NI DAQ 9250+** | Conversor analógico-digital responsável por realizar a digitalização dos sinais. |
+| **NI USB-9171** | Placa que envia os dados digitalizados via USB para o computador industrial. |
+| **Modem + Antena** | Permite conectividade à internet. |
+| **Conversor Serial–USB** | Faz a integração do sensor Vaisala com o PC industrial através do hub USB. |
 
+---
 
+## 📝 Observações
 
-DENTRO DA estação
-
-> Sonometro : Leitor de sinal elétrico (convertido pelo microfone), processa os sinais e gera os parametros acusticos.
-
-> Placas NI DAQ 9250 + : Conversor analogico digital, realiza digitalização
-
-> NI USB 9171 : placa responsável por enviar os dados digitalizados via USB  
-
-
-
-Os sinais processados pelas placas NI são os dados enviados a cada minuto. - VIA MQTT
-Os sinais processados pelo sonometro são os dados enviados para fins de relatórios (2x ao dia) - VIA API
-
-
-
-> Modem + antena para habilitar internet 
-
-> Conversor serial USB para integrar o vaisala ao pc industrial pelo hub usb.  
+| Dado Processado | Origem | Frequência | Meio de Envio |
+|-----------------|--------|------------|----------------|
+| Sinais digitalizados | Placas NI | A cada **1 minuto** | **MQTT** |
+| Parâmetros acústicos | Sonômetro | **2x ao dia** | **API** |
