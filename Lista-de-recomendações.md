@@ -18,5 +18,7 @@
 
 
 (🔴) -> Pode causar impacto para o negócio (resolver de forma prioritária)
+
 (🟡) -> Impacto médio (pode resolver de forma planejada, a médio prazo.
+
 (🟢) -> Recomendação como sugestão
