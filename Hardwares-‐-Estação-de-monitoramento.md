@@ -20,10 +20,3 @@
 | **Conversor Serial–USB** | Faz a integração do sensor Vaisala com o PC industrial através do hub USB. |
 
 ---
-
-## 📝 Observações
-
-| Dado Processado | Origem | Frequência | Meio de Envio |
-|-----------------|--------|------------|----------------|
-| Sinais digitalizados | Placas NI | A cada **1 minuto** | **MQTT** |
-| Parâmetros acústicos | Sonômetro | **2x ao dia** | **API** |
