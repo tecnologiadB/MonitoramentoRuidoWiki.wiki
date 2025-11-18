@@ -71,7 +71,7 @@ graph LR
 
 | **Componente** | **Descrição** |
 |-----------------|----------------|
-| **LabView** | Plataforma de programação gráfica usada para **aquisição e controle dos dispositivos de medição**. Responsável por coletar dados e executar aplicações auxiliares. |
+| **LabView** | Plataforma de programação gráfica usada para **aquisição e controle dos dispositivos de medição**. Responsável por coletar e processos dados, também por executar aplicações auxiliares para configurações dos dispositivos. |
 | **mensagem.bin** | Arquivo binário gerado pelo LabView contendo os **objetos de medições** (valores sonoros e metadados) a serem enviados ao servidor. |
 | **file.bin** | Arquivo binário gerado pelo LabView com os **diretórios e referências das gravações** associadas às medições. |
 | **C# - Publisher** | Aplicação responsável por **ler os arquivos binários**, realizar **transformação dos dados** (parse e normalização) e **enviar as informações ao servidor** via HTTPS e MQTT. |
