@@ -73,9 +73,9 @@ graph LR
 |-----------------|----------------|
 | **LabView** | Plataforma de programação gráfica usada para **aquisição e controle dos dispositivos de medição**. Responsável por coletar e processos dados, também por executar aplicações auxiliares para configurações dos dispositivos. |
 | **mensagem.bin** | Arquivo binário gerado pelo LabView contendo os **objetos de medições** (valores sonoros e metadados) a serem enviados ao servidor. |
-| **file.bin** | Arquivo binário gerado pelo LabView com os **diretórios e referências das gravações** associadas às medições. |
+| **file.bin** | Arquivo binário gerado pelo LabView com os **diretórios e referências dos arquivos associados às medições. |** 
 | **C# - Publisher** | Aplicação responsável por **ler os arquivos binários**, realizar **transformação dos dados** (parse e normalização) e **enviar as informações ao servidor** via HTTPS e MQTT. |
-| **C# - Config Sonometro** | Aplicação responsável por **configurar o Sonômetro**, enviar comandos de calibração e gerar um **XML com as leituras do equipamento**. |
+| **C# - Config Sonometro** | Aplicação responsável por **configurar o Sonômetro**, enviar comandos de calibração e solicitar geraração do **XML com as leituras do equipamento**. |
 | **Python - Config Vaisala** | Aplicação responsável pela **configuração e calibração do dispositivo Vaisala**, utilizado para medir variáveis ambientais como temperatura, umidade e pressão. |
 | **C# - Backend** | Serviço backend hospedado no servidor on-premises que **recebe e processa os dados enviados pelo Publisher**, armazena-os no banco de dados e expõe endpoints e WebSockets para o website. |
 | **NanoMQ - Broker MQTT** | Serviço de **mensageria MQTT** responsável por **encaminhar eventos** entre o Publisher e o Backend, garantindo **desacoplamento e resiliência** nas comunicações. |
