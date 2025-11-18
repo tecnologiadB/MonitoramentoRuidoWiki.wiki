@@ -97,6 +97,7 @@ graph LR
    Ao detectar novas medições, ele realiza o **parse**, normaliza as informações e as envia para o **Backend**:  
    - via **HTTPS (REST)** — para persistência síncrona.  
    - via **MQTT (NanoMQ)** — para comunicação assíncrona e integração em tempo real.
+   - via **Abstração do cliente** - para envio dos dados para um servidor do cliente (Caso vale)
 
 3. **Processamento e Armazenamento (Servidor On-Premises)**  
    O **Backend** recebe as mensagens publicadas e grava os dados processados no **banco de dados PostgreSQL** através de uma conexão JDBC.  
