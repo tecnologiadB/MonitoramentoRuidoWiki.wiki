@@ -101,29 +101,29 @@ flowchart LR
 
 ## 6.1 Arquivo config.php
 
-Define URL da API Backend
+- Define URL da API Backend
 
-Chave de acesso (se houver)
+- Chave de acesso (se houver)
 
-Timeouts e configurações de segurança
+- Timeouts e configurações de segurança
 
 ## 6.2 Controladores PHP
 
 Exemplos:
 
-index.php
+- index.php
 
-dashboard.php
+- dashboard.php
 
-relatorios.php
+- relatorios.php
 
 Responsabilidades:
 
-Capturar filtros (GET/POST)
+- Capturar filtros (GET/POST)
 
-Chamar funções de cliente HTTP
+- Chamar funções de cliente HTTP
 
-Renderizar templates
+- Renderizar templates
 
 ## 6.3 Cliente HTTP
 
