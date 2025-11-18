@@ -9,9 +9,8 @@
 | 5  | Criar fluxo de trabalho | 🟡 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Fluxo-de-trabalho) |
 | 6  | Construir pipeline CI/CD | 🟡 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Pipeline-CI-CD) |
 | 7  | Cloud native | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Cloud-native) |
-| 8  | Padronizar integração para envio de dados | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Padronizar-integra%C3%A7%C3%A3o) |
-| 9  | API RestFull | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/API-Restfull) |
-| 10  | Recomendações de código | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Recomenda%C3%A7%C3%B5es-de-c%C3%B3digo) |
+| 8  | API RestFull | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/API-Restfull) |
+| 9  | Recomendações de código | 🟢 | [Recomendação](https://github.com/tecnologiadB/MonitoramentoRuidoWiki/wiki/Recomenda%C3%A7%C3%B5es-de-c%C3%B3digo) |
 
 
 
