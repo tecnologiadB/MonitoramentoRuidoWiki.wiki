@@ -1,4 +1,4 @@
-# 📋 Componentes da Estação — Tabela Resumida
+# 📋 Componentes da Estação 
 
 ##  Fora da Estação
 
