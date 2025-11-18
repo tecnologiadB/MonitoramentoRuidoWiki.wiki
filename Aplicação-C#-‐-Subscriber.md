@@ -72,7 +72,7 @@ flowchart TD
     I --> J{Tipo de medicao}
     
     J -- Minuto/Segundo --> JM[Publicar no MQTT]
-    J -- Periodo --> JP[Enviar POST /medicoes - API REST]
+    J -- Periodo/Audios --> JP[Enviar POST /medicoes - API REST]
 
     %% Fluxo do MQTT
     JM --> JM2{Publicacao MQTT OK?}
