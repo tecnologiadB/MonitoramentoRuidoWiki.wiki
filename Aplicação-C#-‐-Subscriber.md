@@ -59,21 +59,23 @@ Automatizar o envio das medições para o backend, garantindo confiabilidade, va
 # 🔄 **Fluxo Detalhado — SoftwareEnvio**
 
 ```mermaid
-flowchart TD
     A[🏁 Início - Ciclo de verificação] --> B{Arquivo .bin alterado?}
     B -- ❌ Não --> Z[Fim do ciclo / Aguardar próximo intervalo]
     B -- ✅ Sim --> C{Tamanho > 0 bytes?}
     C -- ❌ Não --> Z
     C -- ✅ Sim --> D[Ler registros do arquivo]
     D --> E{✔️ Validação OK?}
-    E -- ❌ Não --> E1[ Registrar erro de validação e publicar MQTT erro] --> Z
+    E -- ❌ Não --> E1[Registrar erro de validação<br/>Gravar em Log.txt] --> Z
     E -- ✅ Sim --> F[Localizar arquivos WAV relacionados]
-    F --> G[ Converter WAV para MP3]
-    G --> H[ Gerar Base64 do áudio se necessário]
-    H --> I[ Montar JSON da medição]
-    I --> J[ Enviar POST /medicoes]
-    J --> K{ HTTP 200 OK?}
-    K -- ❌ Não --> K1[ Registrar erro e publicar MQTT erro] --> Z
-    K -- ✅ Sim --> L[ Publicar MQTT sucesso]
-    L --> M[ Limpar ou marcar dados processados]
+    F --> G[Converter WAV para MP3]
+    G --> H[Gerar Base64 do áudio se necessário]
+    H --> I[Montar JSON da medição]
+    I --> J{📊 Tipo de medição?}
+    J -- 🕒 Minuto/Segundo --> JM[Publicar no MQTT (tópico de medição em tempo real)]
+    J -- ⏱️ Período --> JP[Enviar POST /medicoes para API REST]
+    JM --> L[Gravar status em Log.txt]
+    JP --> K{HTTP 200 OK?}
+    K -- ❌ Não --> K1[Registrar erro no Log.txt] --> Z
+    K -- ✅ Sim --> L[Registrar sucesso no Log.txt]
+    L --> M[Limpar ou marcar dados processados]
     M --> Z[✅ Fim do ciclo]
