@@ -3,21 +3,18 @@
 ## C4 - Level 1: System Context
 
 ```mermaid
-flowchart TB
+graph TD
 
-    classDef person fill:#fef3c7,stroke:#d97706,color:#111;
-    classDef system fill:#e0f2fe,stroke:#0284c7,color:#111;
-    classDef external fill:#f3e8ff,stroke:#7c3aed,color:#111;
+    %% Nós principais
+    Usuario[" Usuário<br/><small>Acessa dados e relatórios</small>"]
+    WebApp[" Aplicação Web / Painel<br/><small>Exibe dashboards e relatórios</small>"]
+    Servidor[" Servidor On-Premises<br/><small>Armazena dados e fornece API</small>"]
+    Estacao[" Estação de Monitoramento<br/><small>Captura sinais e envia dados</small>"]
 
-    User[Usuario]:::person
-    System[Monitoramento de Ruido]:::system
-    CorporateSystem[Sistema Corporativo]:::external
-    BackendServidor[Servidor Backend]:::external
-
-    User --> System
-    System --> BackendServidor
-    System --> CorporateSystem
-    BackendServidor --> User
+    %% Relações
+    Usuario -->|Consulta dados e relatórios| WebApp
+    WebApp -->|Obtém dados| Servidor
+    Estacao -->|Envia dados acústicos e meteorológicos<br/>API / MQTT| Servidor
 ```
 
 ## C4 - Level 2: Container View
@@ -33,11 +30,11 @@ flowchart TB
         SE[SoftwareEnvio .NET]:::pc
         SX[SoftwareExportacao .NET]:::pc
         VC[VaisalaConfigure Python]:::pc
-        MQTTLocal[MQTT Broker Local]:::pc
+        MQTTLocal[MQTT]:::pc
     end
 
     subgraph Backend [Servidor Central]
-        API[API Backend .NET]:::backend
+        API[Backend .NET]:::backend
         DB[PostgreSQL]:::db
         Frontend[Portal Web PHP]:::web
     end
