@@ -1,12 +1,15 @@
 
 
 A solução de monitoramento de ruído tem como objetivo coletar, processar e armazenar dados de medições sonoras obtidas em campo, garantindo que os valores capturados pelos sensores sejam transmitidos de forma confiável para o servidor central.
+A solução possui 2 ambientes:
 
-A arquitetura é composta por dois ambientes principais:
 
- Estação de Monitoramento (Computador Industrial): responsável pela aquisição dos dados, execução das aplicações locais e comunicação com os sensores e instrumentos de medição.
 
-Servidor On-Premises: responsável por receber, armazenar e disponibilizar os dados coletados para visualização via website e integração com outros sistemas.
+| Ambiente | Função / Responsabilidade |
+|----------|----------------------------|
+| **Estação de Monitoramento (Computador Industrial)** | Responsável pela aquisição dos dados, execução das aplicações locais e comunicação com os sensores e instrumentos de medição. |
+| **Servidor On-Premises** | Responsável por receber, armazenar e disponibilizar os dados coletados para visualização via website e integração com outros sistemas. |
+
 
 
 1. ## 🌐 Diagrama de Componentes — Ambientes Industrial e On-Premises
