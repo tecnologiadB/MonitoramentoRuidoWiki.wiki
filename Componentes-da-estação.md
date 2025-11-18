@@ -9,36 +9,70 @@
 
 ---
 
-# 🔄 Visão de Fluxo End-to-End
+# 🔄 Diagrama de sequência - Coleta de dados
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    participant S as 🌡️ Sensores (B&K / Vaisala)
-    participant L as 🧩 LabVIEW
-    participant C1 as 📤 SoftwareEnvio (C#)
-    participant C2 as 📊 SoftwareExportacao (C#)
-    participant P as 🐍 VaisalaConfigure (Python)
-    participant A as 🌐 API REST (.NET)
-    participant M as 📡 MQTT Broker
-    participant DB as 🗄️ PostgreSQL
-    participant F as 💻 Frontend (PHP)
+    participant V as Vaisala
+    participant M as Microfone
+    participant S as Sonômetro
+    participant NI as Placas NI
+    participant L as LabView
 
-    S->>L: Envia medições acústicas e ambientais
-    L->>L: Processa e grava arquivos (.bin / .xml / áudio)
-    L->>C2: Executa exportarProj (geração XML / relatórios)
-    L->>C1: Executa labview_cSharp (envio automático)
-    L->>P: Executa configuração Vaisala (sob demanda)
-
-    C1->>C1: Monitora arquivos, valida tamanho, converte áudio
-    C1->>M: Publica mensagens MQTT (status sucesso / erro)
-    C1->>A: POST /medicoes → JSON normalizado
-
-    C2->>A: POST /relatorios → dados agregados
-
-    A->>DB: Persiste medições e eventos
-    F->>A: GET /medicoes e /relatorios → exibição em gráficos
+    V ->> L: Envia dados meteorológicos
+    M ->> S: Envia sinais elétricos
+    M ->> NI: Envia sinais elétricos
+    S ->> L: Gera parâmetros acústicos
+    NI ->> L: Digitaliza sinal
 ```
+
+# 🔄 Diagrama de sequência - Configuração de equipamentos
+
+```mermaid
+sequenceDiagram
+    participant L as LabView
+    participant CS as CSharp-Sonômetro
+    participant S as Sonômetro
+    participant PY as Python-Vaisala
+    participant V as Vaisala
+
+    L ->> CS: Executa 
+    CS ->> S: Aplica configuração
+
+    L ->> PY: Executa 
+    PY ->> V: Aplica configuração
+```
+
+# 🔄 Diagrama de sequência - Processamento de dados
+
+```mermaid
+sequenceDiagram
+    participant L as LabView
+    participant AB as ArquivosBin
+    participant CS as CSharp-Envio
+    participant API as Servidor
+
+
+    L ->> AB: Escreve arquivos binários
+    CS ->> AB: Lê arquivos binários
+
+    CS ->> API: Envia dados via API
+    CS ->> API: Envia dados via MQTT
+```
+# 🔄 Diagrama de sequência - Geração de relatório
+
+```mermaid
+sequenceDiagram
+    participant L as LabView
+    participant CS as Csharp-Sonômetro
+    participant AB as ArquivosBin
+
+    L ->> CS: Executa Csharp-Sonômetro
+    CS -->> L: Retorna diretório
+    L ->> AB: Escreve diretório em ArquivosBin
+```
+
+
 ---
 # ⚙️ Estrutura do instalador
 
