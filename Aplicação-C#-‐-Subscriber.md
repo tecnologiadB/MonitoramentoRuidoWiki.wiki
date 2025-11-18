@@ -60,20 +60,33 @@ Automatizar o envio das medições para o backend, garantindo confiabilidade, va
 
 ```mermaid
 flowchart TD
-    A[🏁 Início - Ciclo de verificação] --> B{Arquivo .bin alterado?}
-    B -- ❌ Não --> Z[Fim do ciclo / Aguardar próximo intervalo]
-    B -- ✅ Sim --> C{Tamanho > 0 bytes?}
-    C -- ❌ Não --> Z
-    C -- ✅ Sim --> D[Ler registros do arquivo]
-    D --> E{✔️ Validação OK?}
-    E -- ❌ Não --> E1[ Registrar erro de validação e publicar MQTT erro] --> Z
-    E -- ✅ Sim --> F[Localizar arquivos WAV relacionados]
-    F --> G[ Converter WAV para MP3]
-    G --> H[ Gerar Base64 do áudio se necessário]
-    H --> I[ Montar JSON da medição]
-    I --> J[ Enviar POST /medicoes]
-    J --> K{ HTTP 200 OK?}
-    K -- ❌ Não --> K1[ Registrar erro e publicar MQTT erro] --> Z
-    K -- ✅ Sim --> L[ Publicar MQTT sucesso]
-    L --> M[ Limpar ou marcar dados processados]
-    M --> Z[✅ Fim do ciclo]
+    A[Inicio do ciclo] --> B{Tamanho maior que 0 bytes?}
+    B -- Nao --> Z[Fim do ciclo / Aguardar proximo intervalo]
+    B -- Sim --> D[Ler registros do arquivo]
+    D --> E{Validacao OK?}
+    E -- Nao --> E1[Registrar erro de validacao em Log.txt] --> Z
+    E -- Sim --> F[Localizar arquivos WAV relacionados]
+    F --> G[Converter WAV para MP3]
+    G --> H[Gerar Base64 do audio se necessario]
+    H --> I[Montar JSON da medicao]
+    I --> J{Tipo de medicao}
+    
+    J -- Minuto/Segundo --> JM[Publicar no MQTT]
+    J -- Periodo --> JP[Enviar POST /medicoes - API REST]
+
+    %% Fluxo do MQTT
+    JM --> JM2{Publicacao MQTT OK?}
+    JM2 -- Nao --> JM3[Registrar erro MQTT em Log.txt] --> Z
+    JM2 -- Sim --> L1[Registrar sucesso MQTT em Log.txt]
+
+    %% Fluxo do REST
+    JP --> K{HTTP 200?}
+    K -- Nao --> K1[Registrar erro REST em Log.txt] --> Z
+    K -- Sim --> L2[Registrar sucesso REST em Log.txt]
+
+    L1 --> M[Limpar ou marcar dados processados]
+    L2 --> M[Limpar ou marcar dados processados]
+
+    M --> Z[Fim do ciclo]
+
+
