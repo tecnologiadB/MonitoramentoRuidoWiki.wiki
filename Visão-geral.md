@@ -105,3 +105,4 @@ graph LR
 5. **Visualização e Consumo (Website)**  
    O **Website** consome as informações via **WebSocket**, permitindo atualização em tempo real das medições.  
    Usuários podem acessar gráficos, históricos e indicadores de níveis de ruído diretamente pela interface web.
+
