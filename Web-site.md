@@ -178,9 +178,9 @@ flowchart TD
 ```mermaid
 flowchart TB
     PHP[PHP prepara arrays JSON] --> HTML[HTML embute dados]
-    HTML --> JS[Javascript inicializa gráficos]
-    JS --> ChartLib[Biblioteca de Gráficos]
-    ChartLib --> Canvas[Renderização em <canvas>]
+    HTML --> JS[Javascript inicializa graficos]
+    JS --> ChartLib[Biblioteca de Graficos]
+    ChartLib --> Canvas[Renderizacao no Canvas]
 
 ```
 
