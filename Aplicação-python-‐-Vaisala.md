@@ -1,7 +1,36 @@
-# 🐍 **VaisalaConfigure (Python)**  
+#  **VaisalaConfigure (Python)**  
 
 > Utilitário responsável pela **configuração padronizada dos sensores Vaisala**, garantindo calibração, sincronização e operação consistente entre os dispositivos e o restante da solução.
 
+---
+
+## Arquitetura de pastas
+
+```
+vaisala_service/
+├─ app/
+│  ├─ __init__.py
+│  ├─ main.py                      # bootstrap (uvicorn/worker CLI)
+│  ├─ settings.py                  # Pydantic Settings (carrega INI/env)
+│  ├─ orchestrators/
+│  │   ├─ scheduler.py             # Agenda coletas (vento/PTU/chuva)
+│  │   └─ pipeline.py              # Ingestão → validação → enrich → persistir/publicar
+│  ├─ domain/
+│  │   ├─ models.py                # dataclasses/pydantic (Vento, PTU, Chuva, NivelRuido, Periodo)
+│  │   ├─ policies.py              # limites, tonal/impulsivo (Strategy)
+│  │   └─ periods.py               # mapa de períodos (diurno/vespertino/noturno)
+│  ├─ infra/
+│  │   ├─ serial_gateway.py        # Adapter Vaisala (pyserial-asyncio)
+│  │   ├─ sonometro_gateway.py     # Adapter (TCP/IP)
+│  │   ├─ storage.py               # Persistência (CSV/DB/Blob)
+│  │   ├─ streaming.py             # MQTT/HTTP/gRPC (opcional)
+│  │   └─ observability.py         # logging estruturado + metrics
+│  └─ web/
+│     └─ api.py                    # FastAPI (health/metrics/opcional)
+├─ tests/                          # pytest (mocks, loopback serial)
+├─ pyproject.toml                  # ruff/black/mypy/uvicorn deps
+└─ README.md
+```
 ---
 
 ## 🎯 **Objetivo**
